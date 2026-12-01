@@ -247,6 +247,6 @@ SPECS
 
 # Claude Code local config
 .claude/
-CLAUDE.md
+# CLAUDE.md
 RESUME.md
 STATUS.md
