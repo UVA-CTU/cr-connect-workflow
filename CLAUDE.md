@@ -11,12 +11,6 @@ pipenv run python run.py
 # Run all tests with coverage
 pipenv run coverage run -m pytest
 
-# Run a single test file
-pipenv run pytest tests/path/to/test_file.py
-
-# Run a single test by name
-pipenv run pytest tests/path/to/test_file.py::ClassName::test_method
-
 # Database migrations
 pipenv run flask db upgrade
 pipenv run flask db migrate -m "description"
@@ -38,8 +32,6 @@ pipenv run flask validate-all <study_id> <category> <spec_id>  # validate one sp
 
 The app is built on **Connexion** (an OpenAPI-first framework wrapping Flask). The entire REST API is defined in `crc/api.yml`, which maps routes to Python handler functions via `operationId`. Adding or modifying endpoints requires editing both `api.yml` and the corresponding handler in `crc/api/`.
 
-The app is instantiated in `crc/__init__.py`, which is the source of truth for global singletons: `app`, `db`, `session`, `mail`, `migrate`, `ma`, and `scheduler`.
-
 ### Core Domain: Study → Workflow → Task
 
 - A **Study** represents a research protocol (sourced from Protocol Builder, an external UVA service).
@@ -50,11 +42,6 @@ The app is instantiated in `crc/__init__.py`, which is the source of truth for g
 ### Workflow Specs Are on the Filesystem, Not the Database
 
 `WorkflowSpecService` reads and writes workflow specs as JSON + BPMN files from the directory set in `SYNC_FILE_ROOT` (default: `tests/data/IMPORT_TEST` for dev, `tests/SPECS` for tests, a git-managed repo in production). Each spec directory contains a `workflow.json` metadata file and one or more `.bpmn` files. Categories are represented as directories with a `category.json`. This design allows workflow specs to be version-controlled independently and synced between environments.
-
-### WorkflowProcessor vs WorkflowService
-
-- `WorkflowProcessor` (`crc/services/workflow_processor.py`): Low-level wrapper around SpiffWorkflow. Loads a `WorkflowModel` from the DB (which stores the serialized SpiffWorkflow state as JSON), executes tasks, and saves state back. Contains `CustomBpmnScriptEngine` which injects Python libraries (`datetime`, `dateparser`, `pytz`) and all `Script` subclasses into the BPMN execution environment.
-- `WorkflowService` (`crc/services/workflow_service.py`): Higher-level service that converts SpiffWorkflow's internal models into the API response models (`WorkflowApi`, `Task`). Also handles test/validation execution.
 
 ### Scripts System (crc/scripts/)
 
